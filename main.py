@@ -65,3 +65,8 @@ def delete_task(task_id: int) -> None:
         raise HTTPException(status_code=404, detail="Task not found")
     del _TASKS[task_id]
     return None
+
+
+@app.get("/version")
+def get_version() -> dict[str, str]:
+    return {"version": app.version}
