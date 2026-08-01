@@ -4,6 +4,7 @@ Sample Personal Task API — intentionally incomplete for WhatsApp agent E2E tes
 WhatsApp test prompts (after selecting this repo):
 1. "Add DELETE /tasks/{id} endpoint"
 2. "Fix title validation so empty titles are rejected with 400"
+3. "Add DELETE /version endpoint"
 """
 
 from __future__ import annotations
@@ -70,3 +71,12 @@ def delete_task(task_id: int) -> None:
 @app.get("/version")
 def get_version() -> dict[str, str]:
     return {"version": app.version}
+
+
+@app.delete("/version", status_code=204)
+def delete_version() -> None:
+    # Since version is static, simulate deletion by resetting app.version to empty string
+    # or raise 405 if deletion is not supported
+    # Here, we reset version to empty string
+    app.version = ""
+    return None
