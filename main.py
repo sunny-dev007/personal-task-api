@@ -9,7 +9,7 @@ WhatsApp test prompts (after selecting this repo):
 from __future__ import annotations
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, validator
 
 app = FastAPI(title="Personal Task API", version="0.1.0")
 
@@ -20,6 +20,12 @@ _NEXT_ID = 1
 class TaskCreate(BaseModel):
     title: str = Field(..., description="Task title")
     done: bool = False
+
+    @validator('title')
+    def title_must_not_be_empty(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError('Title must not be empty')
+        return v
 
 
 class Task(TaskCreate):
@@ -39,7 +45,6 @@ def list_tasks() -> list[Task]:
 @app.post("/tasks", response_model=Task, status_code=201)
 def create_task(payload: TaskCreate) -> Task:
     global _NEXT_ID
-    # INTENTIONAL BUG for agent testing: empty titles are accepted
     task = {"id": _NEXT_ID, "title": payload.title, "done": payload.done}
     _TASKS[_NEXT_ID] = task
     _NEXT_ID += 1
@@ -54,4 +59,9 @@ def get_task(task_id: int) -> Task:
     return Task(**task)
 
 
-# TODO(agent-e2e): Missing DELETE /tasks/{id} — ask the WhatsApp agent to add it.
+@app.delete("/tasks/{task_id}", status_code=204)
+def delete_task(task_id: int) -> None:
+    if task_id not in _TASKS:
+        raise HTTPException(status_code=404, detail="Task not found")
+    del _TASKS[task_id]
+    return None
