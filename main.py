@@ -80,3 +80,8 @@ def delete_version() -> None:
     # Here, we reset version to empty string
     app.version = ""
     return None
+
+
+@app.get("/testing")
+def testing() -> dict[str, str]:
+    return {"message": "Testing endpoint is working"}
