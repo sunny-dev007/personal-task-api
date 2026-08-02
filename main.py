@@ -73,15 +73,6 @@ def get_version() -> dict[str, str]:
     return {"version": app.version}
 
 
-@app.delete("/version", status_code=204)
-def delete_version() -> None:
-    # Since version is static, simulate deletion by resetting app.version to empty string
-    # or raise 405 if deletion is not supported
-    # Here, we reset version to empty string
-    app.version = ""
-    return None
-
-
 @app.get("/testing")
 def testing() -> dict[str, str]:
     return {"message": "Testing endpoint is working"}
