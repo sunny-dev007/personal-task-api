@@ -33,6 +33,12 @@ class Task(TaskCreate):
     id: int
 
 
+class MockDataResponse(BaseModel):
+    id: int = Field(..., description="Mock ID")
+    name: str = Field(..., description="Mock name")
+    status: str = Field(..., description="Mock status")
+
+
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok"}
@@ -76,3 +82,9 @@ def get_version() -> dict[str, str]:
 @app.get("/testing")
 def testing() -> dict[str, str]:
     return {"message": "Testing endpoint is working"}
+
+
+@app.put("/testing", response_model=MockDataResponse, status_code=200)
+def put_testing() -> MockDataResponse:
+    mock_data = MockDataResponse(id=123, name="Mock User", status="active")
+    return mock_data
