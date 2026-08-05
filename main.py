@@ -39,6 +39,12 @@ class MockDataResponse(BaseModel):
     status: str = Field(..., description="Mock status")
 
 
+class UserResponse(BaseModel):
+    id: int = Field(..., description="User ID")
+    name: str = Field(..., description="User name")
+    email: str = Field(..., description="User email")
+
+
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok"}
@@ -88,3 +94,9 @@ def testing() -> dict[str, str]:
 def put_testing() -> MockDataResponse:
     mock_data = MockDataResponse(id=123, name="Mock User", status="active")
     return mock_data
+
+
+@app.get("/user", response_model=UserResponse)
+def get_user() -> UserResponse:
+    mock_user = UserResponse(id=1, name="John Doe", email="john.doe@example.com")
+    return mock_user
