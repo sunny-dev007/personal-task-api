@@ -17,6 +17,9 @@ app = FastAPI(title="Personal Task API", version="0.1.0")
 _TASKS: dict[int, dict] = {}
 _NEXT_ID = 1
 
+# Mock user state: None means deleted
+_mock_user: UserResponse | None = UserResponse(id=1, name="John Doe", email="john.doe@example.com")
+
 
 class TaskCreate(BaseModel):
     title: str = Field(..., description="Task title")
@@ -98,5 +101,23 @@ def put_testing() -> MockDataResponse:
 
 @app.get("/user", response_model=UserResponse)
 def get_user() -> UserResponse:
-    mock_user = UserResponse(id=1, name="John Doe", email="john.doe@example.com")
-    return mock_user
+    if _mock_user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    return _mock_user
+
+
+@app.delete("/user", status_code=204, responses={404: {"description": "User not found"}})
+def delete_user() -> None:
+    """
+    Delete the mock user resource.
+
+    Returns 204 No Content on successful deletion.
+    Returns 404 Not Found if the user does not exist.
+
+    Note: This is a mock endpoint with ephemeral state.
+    """
+    global _mock_user
+    if _mock_user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    _mock_user = None
+    return None
